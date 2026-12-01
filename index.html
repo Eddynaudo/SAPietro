@@ -102,6 +102,14 @@ footer{text-align:center;color:#fff;opacity:.85;font-size:13px;margin-top:18px}f
 .pl li.no{opacity:.5}.pl li.no::before{content:"–"}
 .pl button{border:0;border-radius:12px;padding:13px;font:800 16px inherit;font-family:inherit;cursor:pointer;background:#2F5BFF;color:#fff;transition:transform .15s}
 .pl.hot button{background:#fff;color:#2F5BFF}.pl button:active{transform:scale(.97)}
+
+.ptg .spk{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px}
+.ptg .spk em{font-style:normal;font-size:11px;font-weight:800;background:#ffb703;color:#1b1200;padding:2px 7px;border-radius:999px;animation:pulse 1.8s ease-in-out infinite}
+.ptg .spk::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg);animation:shine2 2.6s ease-in-out infinite}
+.ptg .spk::before{content:"✦";position:absolute;top:-2px;right:6px;font-size:12px;color:#ffd166;animation:twk 1.6s ease-in-out infinite}
+.ptg .spk:not([aria-pressed=true]){box-shadow:0 0 0 2px #ffd166,0 0 18px rgba(255,209,102,.8)}
+@keyframes shine2{0%,55%{left:-70%}100%{left:140%}}@keyframes pulse{50%{transform:scale(1.12)}}@keyframes twk{0%,100%{opacity:.2;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(30deg)}}
+.pl .sav{margin:-6px 0 12px;font-size:13px;font-weight:800;color:#127a3a}.pl.hot .sav{color:#ffe08a}
 .pnote{color:#fff;text-align:center;font-size:13.5px;opacity:.9;text-shadow:0 1px 6px rgba(0,0,0,.7);margin:12px auto 0;max-width:760px}
 .psel{margin:6px 0 0;padding:10px 12px;border-radius:12px;background:#eef3ff;border:1px solid #d5e0ff;font-weight:700;color:#0b1636}
 .psel:empty{display:none}
@@ -208,7 +216,7 @@ footer{text-align:center;color:#fff;opacity:.85;font-size:13px;margin-top:18px}f
 
   <section class="prz" id="prezzi" aria-labelledby="przT">
     <h2 id="przT" data-i="przT"></h2>
-    <div class="ptg" role="group"><button type="button" data-p="q" aria-pressed="true" data-i="przQ"></button><button type="button" data-p="y" aria-pressed="false" data-i="przY"></button></div>
+    <div class="ptg" role="group"><button type="button" data-p="q" aria-pressed="false" data-i="przQ"></button><button type="button" class="spk" data-p="y" aria-pressed="true"><span data-i="przY"></span><em data-i="przS"></em></button></div>
     <div class="pgr" id="pgr"></div>
     <p class="pnote" data-i="przN"></p>
   </section>
@@ -346,23 +354,23 @@ function askMarket(){
     d.onclick=e=>{const b=e.target.closest('[data-m]');if(b){done(b.dataset.m);return}if(e.target.id==='mcx'||e.target===d)done(null)};
   });
 }
-Object.assign(TX.it,{przT:'Scegli il tuo piano',przQ:'Trimestrale',przY:'Annuale (risparmi)',przN:'Prezzi IVA inclusa. L’abbonamento si rinnova da solo e si disdice quando vuoi dall’app. Pagamento sicuro con Stripe. Fattura di Myvikon S.r.l. inviata per email.',choose:'Scegli',per_m:'/mese',bq:'{t} ogni 3 mesi',by:'{t} all’anno',best:'IL PIÙ SCELTO',sel:'Piano scelto: {p} · {b}',needPlan:'Scegli prima un piano qui sopra.',useApp:'Hai già un account attivo: accedi all’app e cambia piano da Area utente › Abbonamento.',paid:'🎉 Pagamento ricevuto! Tra pochi minuti ti arriva per email il codice per attivare DayMarck (controlla anche lo spam).',going:'Ti porto al pagamento…',
+Object.assign(TX.it,{przT:'Scegli il tuo piano',przQ:'Trimestrale',przY:'Annuale',przS:'−17%',sv:'Risparmi {t} all’anno',przN:'Prezzi IVA inclusa. L’abbonamento si rinnova da solo e si disdice quando vuoi dall’app. Pagamento sicuro con Stripe. Fattura di Myvikon S.r.l. inviata per email.',choose:'Scegli',per_m:'/mese',bq:'{t} ogni 3 mesi',by:'{t} all’anno',best:'IL PIÙ SCELTO',sel:'Piano scelto: {p} · {b}',needPlan:'Scegli prima un piano qui sopra.',useApp:'Hai già un account attivo: accedi all’app e cambia piano da Area utente › Abbonamento.',paid:'🎉 Pagamento ricevuto! Tra pochi minuti ti arriva per email il codice per attivare DayMarck (controlla anche lo spam).',going:'Ti porto al pagamento…',
  pls:[{k:'personale',n:'Personale',w:'Per te, senza IA',f:['Agenda e calendario','Fino a 5 promemoria per impegno','Notifiche sul telefono','Allegati foto e audio','Logo e colori','3 dettature IA al mese in prova'],x:['Dettatura IA illimitata','Magazzino','Team']},
       {k:'personale_ia',n:'Personale + IA',w:'Per te, con la voce',f:['Tutto Personale','Dettatura con IA: «domani alle 15, ricordamelo un’ora prima»','Fino a 30 dettature al giorno'],x:['Magazzino','Team']},
       {k:'business',n:'Business',w:'Per negozi, studi e professionisti',hot:1,f:['Tutto Personale + IA','📦 Magazzino con scorte minime e avvisi','Carichi e scarichi anche a voce','Esporta in Excel'],x:['Team']},
       {k:'team',n:'Business Team',w:'Per attività con collaboratori',f:['Tutto Business','👥 Fino a 10 collaboratori','Agenda e magazzino condivisi','Impegni assegnati con notifica']}]});
-Object.assign(TX.en,{przT:'Choose your plan',przQ:'Quarterly',przY:'Yearly (save)',przN:'Prices include VAT. The subscription renews automatically and you can cancel any time from the app. Secure payment with Stripe. Invoice from Myvikon S.r.l. sent by email.',choose:'Choose',per_m:'/month',bq:'{t} every 3 months',by:'{t} per year',best:'MOST POPULAR',sel:'Chosen plan: {p} · {b}',needPlan:'First choose a plan above.',useApp:'You already have an active account: sign in to the app and change plan from User area › Subscription.',paid:'🎉 Payment received! In a few minutes you will get the code to activate DayMarck by email (check spam too).',going:'Taking you to payment…',
+Object.assign(TX.en,{przT:'Choose your plan',przQ:'Quarterly',przY:'Yearly',przS:'−17%',sv:'You save {t} a year',przN:'Prices include VAT. The subscription renews automatically and you can cancel any time from the app. Secure payment with Stripe. Invoice from Myvikon S.r.l. sent by email.',choose:'Choose',per_m:'/month',bq:'{t} every 3 months',by:'{t} per year',best:'MOST POPULAR',sel:'Chosen plan: {p} · {b}',needPlan:'First choose a plan above.',useApp:'You already have an active account: sign in to the app and change plan from User area › Subscription.',paid:'🎉 Payment received! In a few minutes you will get the code to activate DayMarck by email (check spam too).',going:'Taking you to payment…',
  pls:[{k:'personale',n:'Personal',w:'For you, without AI',f:['Agenda and calendar','Up to 5 reminders per task','Phone notifications','Photo and audio attachments','Logo and colours','3 AI dictations a month to try'],x:['Unlimited AI dictation','Stock','Team']},
       {k:'personale_ia',n:'Personal + AI',w:'For you, by voice',f:['Everything in Personal','AI dictation: “tomorrow at 3 pm, remind me an hour before”','Up to 30 dictations a day'],x:['Stock','Team']},
       {k:'business',n:'Business',w:'For shops, studios and professionals',hot:1,f:['Everything in Personal + AI','📦 Stock with minimum levels and alerts','Stock in/out also by voice','Export to Excel'],x:['Team']},
       {k:'team',n:'Business Team',w:'For businesses with staff',f:['Everything in Business','👥 Up to 10 collaborators','Shared agenda and stock','Assigned tasks with notifications']}]});
 const PRICE={personale:{q:8.97,y:29.99},personale_ia:{q:15,y:49.99},business:{q:29.70,y:99},team:{q:59.70,y:199}};
-let PER='q',PLAN_SEL=null;
+let PER='y',PLAN_SEL=null;
 const money=v=>{const us=MKS==='US',t=v.toLocaleString(L==='it'?'it-IT':'en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return us?'$'+t:(L==='it'?t+' €':'€'+t)};
 function przRender(){
   const T=TX[L];document.querySelectorAll('.ptg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===PER));
   $('#pgr').innerHTML=T.pls.map((p,i)=>{const v=PRICE[p.k][PER],m=PER==='q'?v/3:v/12;
-    return '<article class="pl'+(p.hot?' hot':'')+'" style="animation-delay:'+(i*70)+'ms">'+(p.hot?'<span class="bd">'+T.best+'</span>':'')+'<h3>'+p.n+'</h3><p class="who2">'+p.w+'</p><div class="pr">'+money(m)+'<small>'+T.per_m+'</small></div><p class="bill">'+(PER==='q'?T.bq:T.by).replace('{t}',money(v))+'</p><ul>'+p.f.map(x=>'<li>'+x+'</li>').join('')+(p.x||[]).map(x=>'<li class="no">'+x+'</li>').join('')+'</ul><button type="button" data-k="'+p.k+'">'+T.choose+'</button></article>'}).join('');
+    return '<article class="pl'+(p.hot?' hot':'')+'" style="animation-delay:'+(i*70)+'ms">'+(p.hot?'<span class="bd">'+T.best+'</span>':'')+'<h3>'+p.n+'</h3><p class="who2">'+p.w+'</p><div class="pr">'+money(m)+'<small>'+T.per_m+'</small></div><p class="bill">'+(PER==='q'?T.bq:T.by).replace('{t}',money(v))+'</p>'+(PER==='y'?'<p class="sav">✨ '+T.sv.replace('{t}',money(PRICE[p.k].q*4-v))+'</p>':'')+'<ul>'+p.f.map(x=>'<li>'+x+'</li>').join('')+(p.x||[]).map(x=>'<li class="no">'+x+'</li>').join('')+'</ul><button type="button" data-k="'+p.k+'">'+T.choose+'</button></article>'}).join('');
   selRender();
 }
 function selRender(){const T=TX[L],e=$('#psel');if(!PLAN_SEL){e.textContent='';return}const p=T.pls.find(x=>x.k===PLAN_SEL),v=PRICE[PLAN_SEL][PER];e.textContent=T.sel.replace('{p}',p.n).replace('{b}',(PER==='q'?T.bq:T.by).replace('{t}',money(v)))}
