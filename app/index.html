@@ -285,6 +285,26 @@ input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;min-widt
 #sbn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #sbn button{border:0;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer}
 #sbn .o{background:#7C98FF;color:#0B1230}#sbn .c{background:transparent;font-size:20px;padding:4px 8px}
+
+/* ===== Area Admin: ordine, animazioni, PC ===== */
+#usl .sheet,#adr .sheet,#gcr .sheet,#cpx .sheet,#sup .sheet{scroll-behavior:smooth}
+#usl .sheet>h2,#adr .sheet>h2,#gcr .sheet>h2,#cpx .sheet>h2{position:sticky;top:-18px;z-index:2;margin:-18px -16px 12px;padding:16px 16px 12px;background:linear-gradient(180deg,var(--glass2) 70%,rgba(12,19,40,0));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:24px;letter-spacing:-.01em}
+#usl .box,#adr .box,#gcr .box,#cpx .box,#rqb>.box,#ulb>.box,#adbd>.box,#gcrb>.box{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 22px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s;animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+#ulb>.box:nth-child(2),#adbd>.box:nth-child(2),#gcrb>.box:nth-child(2),#rqb>.box:nth-child(2){animation-delay:.04s}#ulb>.box:nth-child(3),#adbd>.box:nth-child(3),#gcrb>.box:nth-child(3),#rqb>.box:nth-child(3){animation-delay:.08s}#ulb>.box:nth-child(n+4),#adbd>.box:nth-child(n+4),#gcrb>.box:nth-child(n+4),#rqb>.box:nth-child(n+4){animation-delay:.12s}
+@media(hover:hover){#usl .box:hover,#adr .box:hover,#gcr .box:hover,#cpx .box:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 12px 32px rgba(0,0,0,.35)}}
+#usl .box b:first-child,#adr .box b:first-child,#gcr .box b:first-child{font-size:15.5px}
+#usl h3,#adr h3,#gcr h3,#cpx h3{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:17px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+#usl h3::after,#adr h3::after,#gcr h3::after,#cpx h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.kv div,.credit>div{transition:transform .2s}.kv b{background:linear-gradient(90deg,#fff,color-mix(in srgb,var(--acc) 70%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+#adm .stack{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important;display:grid;gap:10px}
+#adm .btn{position:relative;text-align:left;padding:14px 16px;font-weight:700;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,transparent),rgba(255,255,255,.04));border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+#adm .btn:hover{filter:brightness(1.15)}
+@media(min-width:820px){
+  #usl .sheet>h2,#adr .sheet>h2,#gcr .sheet>h2,#cpx .sheet>h2{margin:-22px -26px 14px;padding:20px 26px 14px;top:-22px}
+  #acb,#aab{float:left;width:calc(50% - 7px);min-height:150px}#acb{margin-right:14px}#rqb,#ulb,#ulp{clear:both}
+  #ulb,#adbd,#gcrb,#rqb{gap:14px}
+}
+@media(min-width:1400px){#usl .sheet,#adr .sheet,#gcr .sheet,#cpx .sheet{max-width:1500px}#ulb,#adbd,#gcrb,#rqb{grid-template-columns:repeat(3,1fr)}}
 /* ===== DayMarck polish: animazioni, reattività, personalizzazione ===== */
 html{-webkit-text-size-adjust:100%}
 button,.dy,.card,.ib,.btn,.tabs button,.fab,label,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
