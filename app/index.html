@@ -285,13 +285,97 @@ input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;min-widt
 #sbn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #sbn button{border:0;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer}
 #sbn .o{background:#7C98FF;color:#0B1230}#sbn .c{background:transparent;font-size:20px;padding:4px 8px}
+/* ===== DayMarck polish: animazioni, reattività, personalizzazione ===== */
+html{-webkit-text-size-adjust:100%}
+button,.dy,.card,.ib,.btn,.tabs button,.fab,label,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dy,.ib,.btn,.tabs button,.fab,.sm,.hq button,.hlk{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s,filter .2s}
+.dy:active,.ib:active,.btn:active,.tabs button:active,.sm:active,.hq button:active{transform:scale(.94)}
+@media(hover:hover){.dy:hover,.ib:hover,.tabs button:hover{transform:translateY(-2px)}.btn:hover{filter:brightness(1.12)}}
+.sm,.ib,.btn,.tabs button,.dy{min-height:44px}.dy{min-height:0}
+.ib{min-width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:19px;padding:0;overflow:hidden}
+.chk{width:30px;height:30px}
+input[type=text],input[type=email],input[type=password],textarea,input[type=datetime-local],select{font-size:16px;transition:border-color .2s,box-shadow .2s,background-color .2s}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+/* sfondo vivo: respiro lento della foto */
+#bgp{animation:kb 46s ease-in-out infinite alternate;will-change:transform}
+@keyframes kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.07) translate3d(-1.2%,-1%,0)}}
+/* ingresso a cascata (solo quando cambia vista/giorno/filtro) */
+#list.enter .sw{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+#list.enter .sw:nth-child(2){animation-delay:.05s}#list.enter .sw:nth-child(3){animation-delay:.1s}#list.enter .sw:nth-child(4){animation-delay:.15s}#list.enter .sw:nth-child(5){animation-delay:.2s}#list.enter .sw:nth-child(n+6){animation-delay:.25s}
+#list.enter .empty{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.cg.enter .dy{animation:pop .4s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.dy.sel{animation:selpop .35s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes selpop{0%{transform:scale(.88)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.dy.td::after{content:"";position:absolute;inset:-3px;border-radius:14px;border:2px solid var(--acc);opacity:0;animation:tdr 2.8s ease-out infinite;pointer-events:none}
+@keyframes tdr{0%{transform:scale(.94);opacity:.7}100%{transform:scale(1.14);opacity:0}}
+h1,#dayh{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.fab{animation:fabin .6s cubic-bezier(.2,.9,.3,1.3) .2s both;overflow:hidden}
+@keyframes fabin{from{opacity:0;transform:translateX(-50%) translateY(40px) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
+.fab::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out 1.5s infinite}
+@keyframes shine{0%,70%{left:-60%}100%{left:140%}}
+.fab:active{transform:translateX(-50%) scale(.95)}
+@media(hover:hover){.fab:hover{transform:translateX(-50%) translateY(-2px);box-shadow:0 10px 30px color-mix(in srgb,var(--acc) 60%,transparent)}}
+/* finestre: dissolvenza + risalita elastica */
+.ov.on{animation:fade .22s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.ov.on .sheet,.ov.on .hbox{animation:sheetUp .42s cubic-bezier(.2,.9,.25,1.05)}
+@keyframes sheetUp{from{transform:translateY(46px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+#auth.on .sheet,#act.on .sheet,#sup.on .sheet{animation:sheetPop .4s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes sheetPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.nv.on .nvp{animation:sheetUp .42s cubic-bezier(.2,.9,.25,1.05)}
+.al{animation:alin .5s cubic-bezier(.2,.9,.3,1.2),pl 1s ease-in-out .5s 3}
+@keyframes alin{from{transform:translateY(-30px);opacity:0}}
+#toast.on{animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.card{transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .3s,box-shadow .25s}
+.card.bump{animation:bump .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.04)}100%{transform:scale(1)}}
+.cf{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:60;animation:cf .9s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes cf{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:rpl .55s ease-out forwards;pointer-events:none}
+@keyframes rpl{to{transform:scale(1);opacity:0}}
+.btn,.tabs button,.ib{position:relative;overflow:hidden}
+.ib.hasLogo{background-size:cover;background-position:center;background-repeat:no-repeat;color:transparent;text-shadow:none;border-color:rgba(255,255,255,.7)}
+.sw{content-visibility:auto;contain-intrinsic-size:auto 88px}
+.card.late{animation:lateb 2.4s ease-in-out infinite}
+@keyframes lateb{50%{box-shadow:0 0 0 1px rgba(245,169,64,.4),0 0 18px rgba(245,169,64,.5),inset 0 1px 0 rgba(255,255,255,.3)}}
+/* marchio personale (logo + nome) */
+.brand{display:flex;align-items:center;gap:9px;margin:2px 0 2px;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.brand[hidden]{display:none}
+.brand img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.75);background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.brand span{font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--skyInk);text-shadow:var(--skyShadow);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+/* personalizzazione nell'Area utente */
+.prof{border:1px solid var(--line);border-radius:16px;padding:12px;background:rgba(255,255,255,.05);display:grid;gap:10px}
+.prof h3{margin:0;font-size:16px}.prof p{margin:0;font-size:13px;color:var(--mute)}
+.pfh{display:flex;gap:12px;align-items:center}
+.pfav{position:relative;flex:none;width:72px;height:72px;border-radius:50%;border:2px dashed var(--acc);background:var(--field);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;padding:0;overflow:visible}
+.pfav img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.pfav i{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--accInk);font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.pff{flex:1;min-width:0}.pff label{margin:0 0 4px;font-size:14px}
+.pfc{display:flex;gap:10px;flex-wrap:wrap}
+.pfc button{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0;transition:transform .15s}
+.pfc button[aria-pressed=true]{border-color:#fff;transform:scale(1.18);box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+/* tablet e PC: calendario a sinistra, impegni a destra */
+@media(min-width:1000px){
+  .app:has(#cal:not([hidden])){max-width:1120px;display:grid;grid-template-columns:minmax(380px,460px) 1fr;column-gap:32px;align-items:start}
+  .app:has(#cal:not([hidden]))>.top,.app:has(#cal:not([hidden]))>#views{grid-column:1/-1}
+  .app:has(#cal:not([hidden]))>#cal{grid-column:1;grid-row:3/span 3}
+  .app:has(#cal:not([hidden]))>#dayh{grid-column:2;grid-row:3;margin-top:0}
+  .app:has(#cal:not([hidden]))>#filters{grid-column:2;grid-row:4}
+  .app:has(#cal:not([hidden]))>#list{grid-column:2;grid-row:5}
+}
+@media(min-width:700px){.app{padding-left:24px;padding-right:24px}}
+@media(max-width:380px){h1{font-size:26px}.hb{gap:6px}.ib{min-width:42px;height:42px}.top{gap:8px}}
+@media(max-width:480px){.tabs button{flex:1 1 auto}.sheet{padding-left:14px;padding-right:14px}.card .t{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#bgp{animation:none}}
 </style></head>
 <body class="guest">
 <div id="sky" aria-hidden="true"><div id="bgp"></div><div id="bgt"></div><canvas id="stars"></canvas><canvas id="stars2"></canvas></div>
 
 <div class="app">
   <div class="top">
-    <div><h1 id="day"></h1><p class="sub" id="cnt"></p></div>
+    <div><div class="brand" id="brand" hidden><img alt="" hidden><span></span></div><h1 id="day"></h1><p class="sub" id="cnt"></p></div>
     <div class="hb">
       <button class="lg" id="lang" aria-label="Language"><span data-l="en">EN</span><span data-l="it">IT</span></button>
       <button class="ib" id="bell" aria-label="Attiva le notifiche">🔕</button>
@@ -359,6 +443,14 @@ input[type=datetime-local]::-webkit-date-and-time-value{text-align:left;min-widt
   <div class="ur"><span data-i="uAcc">Account</span><b id="uem"></b></div>
   <div class="ur"><span data-i="uSt">Stato</span><b id="sy" role="status"></b></div>
   <div class="stack">
+    <div class="prof" id="prof">
+      <h3 data-i="pfT">Personalizza</h3><p data-i="pfH">Metti il tuo logo o la tua foto, il nome dell'attività e il colore dell'app.</p>
+      <div class="pfh"><button type="button" class="pfav" id="pflg" aria-label="Logo"><img id="pfimg" alt="" hidden><span id="pfph">👤</span><i>✎</i></button>
+        <div class="pff"><label for="pfn" data-i="pfN">Nome attività o tuo nome</label><input type="text" id="pfn" maxlength="50" autocomplete="organization"></div></div>
+      <input type="file" id="pffile" accept="image/*" hidden>
+      <div class="pfc" id="pfc" role="group" aria-label="Colore"></div>
+      <button type="button" class="btn" id="pfrm" hidden data-i="pfRm">Rimuovi logo</button>
+    </div>
     <button type="button" class="btn pri" id="instb" hidden></button>
     <button type="button" class="btn" id="syn" data-i="syn">Sincronizza ora</button>
     <button type="button" class="btn" id="bioT" hidden></button>
@@ -583,6 +675,7 @@ const setSync=k=>{syncKey=k;$('#sy').textContent=k?t_(k):''};
 /* ---------- lingua (inglese di default, italiano a scelta) ---------- */
 const TX={
 en:{
+pfT:'Personalize',pfH:'Add your logo or photo, your business name and the app colour.',pfN:'Business name or your name',pfRm:'Remove logo',pfOk:'Saved',pfErr:'Image not valid, try another one.',
 anA:'Avatar animation: automatic',anO:'Avatar animation: always on',anF:'Avatar animation: off',prv:'Privacy notice',updB:'Update',updLat:'You already have the latest version',updT:'New update available',updGo:'Update now',updLater:'Later',updVer:'Version',updIc:'This update also changes the app icon. To see it on your home screen, remove the DayMarck icon and add it again from your browser (iPhone: Safari → Share → Add to Home Screen). Your data is safe.',supb:'Support',supa:'Support messages',pwb:'Change password',pwNew:'New password (min. 8 characters):',pwOk:'Password changed.',pwBad:'The password must have at least 8 characters.',
 radd:'+ Add reminder',bioG:'Ask for Face ID after: {m}',gm1:'1 minute',gm15:'15 minutes',gm60:'1 hour',gm240:'4 hours',gm1440:'1 day',othD:'Notifications only on this phone',othOk:'Done: other phones and old installs no longer get notifications.',othAsk:'Stop notifications on every other phone or old install of this account? Open DayMarck on them again to turn them back on.',snzB:'Snooze',clsB:'Close',clT:'Close this notification?',clH:'If you close it without confirming or snoozing, this activity will not notify you again unless you change its time. It stays in the list but inactive. What do you want to do?',clE:'Edit it',clD:'Delete it',clK:'Leave it as it is',snzDone:'Snoozed by {m} min.',lMain:'Activity date and time <small>you get a notification, then confirm it</small>',confirmed:'Confirmed',lkH:'Unlock with Face ID or fingerprint.',lkB:'Unlock',lkP:'Use password instead',bioT:'Faster sign-in',bioH:'Use Face ID or your fingerprint, if this phone has them, to open DayMarck instead of typing the password every time.',bioY:'Enable',bioN:'Not now',bioOn:'Face ID / fingerprint: on',bioOff:'Face ID / fingerprint: off',bioErr:'Could not verify. Try again.',bioOk:'Enabled.',back:'← Back',nrfL:'Referral program',nrfOn:'With referral',nrfOff:'Without referral',usRefOn:'Referral: on',usRefOff:'Referral: off',usRefT:'Turn on referral',usRefF:'Turn off referral',lDue:'Reminders <small>up to 5, they only need an OK</small>',ok:'OK',rmRem:'Remove reminder',maxRem:'Maximum 5 reminders.',
 rfb:'🎁 My rewards',adb:'Referral & Rewards',usb:'👥 Users',aHint:'Create a login for another person. A code is sent to their email to confirm the address.',
@@ -617,6 +710,7 @@ icsNone:'No dated tasks to export.',icsOk:'File created: open it to add the task
 lgNet:'Sign-in service unreachable. Check your connection and reload.',lgBad:'Incorrect email or password.',lgConf:'This address is not confirmed yet: ask the administrator.',lgRate:'Too many attempts: try again in a few minutes.',lgNo:'No connection: try again.',lgFail:'Sign-in failed: ',
 lgNeed:'Enter email and password.',lgWait:'One moment…',leave:'Some changes are not synced yet and will be lost. Log out anyway?',appName:'DayMarck',pushBody:'Reminder'},
 it:{
+pfT:'Personalizza',pfH:'Metti il tuo logo o la tua foto, il nome dell’attività e il colore dell’app.',pfN:'Nome attività o tuo nome',pfRm:'Rimuovi logo',pfOk:'Salvato',pfErr:'Immagine non valida, prova con un’altra.',
 anA:'Animazione avatar: automatica',anO:'Animazione avatar: sempre attiva',anF:'Animazione avatar: ferma',prv:'Informativa sulla privacy',updB:'Aggiorna',updLat:'Ultima versione già presente',updT:'Nuovo aggiornamento disponibile',updGo:'Aggiorna ora',updLater:'Più tardi',updVer:'Versione',updIc:'Questo aggiornamento cambia anche l\'icona dell\'app. Per vederla nella schermata Home, elimina l\'icona DayMarck e aggiungila di nuovo dal browser (iPhone: Safari → Condividi → Aggiungi a Home). I tuoi dati restano al sicuro.',supb:'Assistenza',supa:'Messaggi assistenza',pwb:'Cambia password',pwNew:'Nuova password (min. 8 caratteri):',pwOk:'Password cambiata.',pwBad:'La password deve avere almeno 8 caratteri.',
 radd:'+ Aggiungi promemoria',bioG:'Chiedi Face ID dopo: {m}',gm1:'1 minuto',gm15:'15 minuti',gm60:'1 ora',gm240:'4 ore',gm1440:'1 giorno',othD:'Notifiche solo su questo telefono',othOk:'Fatto: gli altri telefoni e le vecchie installazioni non ricevono più notifiche.',othAsk:'Fermare le notifiche su ogni altro telefono o vecchia installazione di questo account? Riaprendo DayMarck su quelli si riattivano.',snzB:'Rimanda',clsB:'Chiudi',clT:'Chiudere questa notifica?',clH:'Se la chiudi senza confermare né rimandare, questa attività non ti avviserà più finché non cambi l’ora. Resterà in elenco ma inattiva. Cosa vuoi fare?',clE:'Modificala',clD:'Eliminala',clK:'Lasciala così',snzDone:'Rimandata di {m} minuti.',lMain:'Data e ora dell’attività <small>arriva la notifica e la confermi</small>',confirmed:'Confermato',lkH:'Sblocca con Face ID o impronta.',lkB:'Sblocca',lkP:'Usa la password',bioT:'Accesso più veloce',bioH:'Usa il Face ID o l’impronta, se il telefono li ha, per aprire DayMarck senza scrivere ogni volta la password.',bioY:'Attiva',bioN:'Non ora',bioOn:'Face ID / impronta: attivo',bioOff:'Face ID / impronta: disattivo',bioErr:'Verifica non riuscita. Riprova.',bioOk:'Attivato.',back:'← Indietro',nrfL:'Programma referral',nrfOn:'Con referral',nrfOff:'Senza referral',usRefOn:'Referral: attivo',usRefOff:'Referral: disattivo',usRefT:'Attiva referral',usRefF:'Disattiva referral',lDue:'Promemoria <small>fino a 5, basta un OK</small>',ok:'OK',rmRem:'Rimuovi promemoria',maxRem:'Massimo 5 promemoria.',
 rfb:'🎁 I miei premi',adb:'Referral & Rewards',usb:'👥 Utenti',aHint:'Crea l’accesso per un’altra persona. Le arriva un codice via email per confermare l’indirizzo.',
@@ -1249,7 +1343,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 const isAdmin=()=>!!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL);
 function openUsr(){
   $('#uem').textContent=user?user.email:'';
-  $('#adm').hidden=!isAdmin();$('#adb').hidden=!ADMIN_REFERRAL_UI;$('#gcb').hidden=!ADMIN_REFERRAL_UI;flags();resetNew();pendingBadge();
+  try{profShow()}catch(e){}$('#adm').hidden=!isAdmin();$('#adb').hidden=!ADMIN_REFERRAL_UI;$('#gcb').hidden=!ADMIN_REFERRAL_UI;flags();resetNew();pendingBadge();
   $('#usr').classList.add('on');try{insRefresh()}catch(e){}
 }
 $('#ubtn').onclick=openUsr;
@@ -2118,7 +2212,7 @@ $('#out').onclick=async()=>{
 async function start(u){
   user=u;synced=false;loadLocal();bioGate();bioProbe();try{const a=localStorage.getItem(accK());if(a&&a!=='active')showGate(a,'')}catch(e){}checkAccess(true);
   document.body.classList.remove('guest');$('#auth').classList.remove('on');
-  render();items.forEach(hydrate);
+  render();items.forEach(hydrate);try{profLoad()}catch(e){}
   await sync();ensurePush();check();claimRef();pendingBadge();flags();
   if(fresh){fresh=false;unlocked=true;offerBio()}
   if(pendingNote)openNote(pendingNote,pendingKind||'remind',pendingAid);
@@ -2136,11 +2230,129 @@ if(sb){
     const u=s&&s.user;
     if(u&&(!user||user.id!==u.id))setTimeout(()=>start(u),0);
     else if(!u&&(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION')){
-      if(ev==='SIGNED_OUT'){showGate('active');user=null;unlocked=false;items=[];tomb=[];synced=false;closeNote();render();setSync('')}
+      if(ev==='SIGNED_OUT'){try{profReset()}catch(e){}showGate('active');user=null;unlocked=false;items=[];tomb=[];synced=false;closeNote();render();setSync('')}
       showAuth();if(actQ&&!user)openAct(actQ);
     }
   });
 }else showAuth(t_('lgNet'));
+
+/* ---------- polish: animazioni, personalizzazione (logo, nome, colore) ---------- */
+(function(){
+  const $=s=>document.querySelector(s);
+  const U=()=>typeof user!=='undefined'?user:null,SB=()=>typeof sb!=='undefined'?sb:null;
+  /* ingresso a cascata solo al cambio di vista/giorno/filtro */
+  let lastSig='';
+  const _render=window.render;
+  if(typeof _render==='function'){
+    window.render=function(){
+      const r=_render.apply(this,arguments);
+      try{
+        const sig=(typeof view!=='undefined'?view:'')+'|'+(typeof sel!=='undefined'?sel:'')+'|'+(typeof filter!=='undefined'?filter:'');
+        if(sig!==lastSig){
+          lastSig=sig;const l=$('#list'),c=document.querySelector('#cal .cg');
+          if(l){l.classList.remove('enter');void l.offsetWidth;l.classList.add('enter');clearTimeout(l._t);l._t=setTimeout(()=>l.classList.remove('enter'),900)}
+          if(c&&!c._seen){c._seen=1;c.classList.add('enter');setTimeout(()=>c.classList.remove('enter'),900)}
+        }
+      }catch(e){}
+      return r;
+    };
+  }
+  /* onda al tocco */
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest&&e.target.closest('.btn,.tabs button,.ib,.fab');if(!b||b.disabled)return;
+    const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.4,s=document.createElement('span');
+    s.className='rp';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+    if(getComputedStyle(b).position==='static')b.style.position='relative';
+    b.appendChild(s);setTimeout(()=>s.remove(),600);
+  },{passive:true});
+  /* coriandoli quando completi un impegno */
+  function confetti(x,y){
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const cols=['#7C98FF','#6FCF97','#F5A940','#FF6B9A','#4FD1FF','#fff'];
+    for(let i=0;i<16;i++){
+      const p=document.createElement('i'),a=Math.random()*Math.PI*2,v=40+Math.random()*70;
+      p.className='cf';p.style.cssText='left:'+x+'px;top:'+y+'px;background:'+cols[i%cols.length]+';--dx:'+Math.cos(a)*v+'px;--dy:'+(Math.sin(a)*v-30)+'px;--r:'+(Math.random()*540-270)+'deg';
+      document.body.appendChild(p);setTimeout(()=>p.remove(),950);
+    }
+  }
+  document.addEventListener('change',e=>{
+    const c=e.target;if(!(c.classList&&c.classList.contains('chk'))||!c.checked)return;
+    const r=c.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2);
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
+  },true);
+
+  /* ----- profilo personale: logo, nome attività, colore ----- */
+  const COLORS=['#7C98FF','#38BDF8','#34D399','#FBBF24','#FB7185','#C084FC','#F472B6'];
+  const DEF=COLORS[0];
+  let P={brand:'',logo:'',accent:''};
+  const key=()=>'dm.prof.'+((U()&&U().id)||'x');
+  const ink=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (.299*r+.587*g+.114*b)>150?'#0B1230':'#FFFFFF'};
+  function apply(){
+    const st=document.documentElement.style,a=/^#[0-9a-f]{6}$/i.test(P.accent)?P.accent:DEF;
+    st.setProperty('--acc',a);st.setProperty('--accInk',ink(a));
+    const b=$('#brand'),u=$('#ubtn');
+    const has=!!(P.logo||P.brand);
+    if(b){b.hidden=!has;if(has){const im=b.querySelector('img');if(P.logo){im.src=P.logo;im.hidden=false}else{im.removeAttribute('src');im.hidden=true}b.querySelector('span').textContent=P.brand||''}}
+    if(u){if(P.logo){u.classList.add('hasLogo');u.style.backgroundImage='url("'+P.logo+'")'}else{u.classList.remove('hasLogo');u.style.backgroundImage=''}}
+    paintForm();
+  }
+  function paintForm(){
+    const im=$('#pfimg'),ph=$('#pfph'),n=$('#pfn'),rm=$('#pfrm'),c=$('#pfc');
+    if(!im)return;
+    if(P.logo){im.src=P.logo;im.hidden=false;ph.hidden=true}else{im.hidden=true;ph.hidden=false}
+    if(rm)rm.hidden=!P.logo;
+    if(n&&document.activeElement!==n)n.value=P.brand||'';
+    if(c){c.innerHTML=COLORS.map(x=>'<button type="button" style="background:'+x+'" data-c="'+x+'" aria-pressed="'+((P.accent||DEF).toLowerCase()===x.toLowerCase())+'" aria-label="'+x+'"></button>').join('')}
+  }
+  function readLocal(){try{const j=JSON.parse(localStorage.getItem(key())||'null');if(j)P={brand:j.brand||'',logo:j.logo||'',accent:j.accent||''}}catch(e){}}
+  function saveLocal(){try{localStorage.setItem(key(),JSON.stringify(P))}catch(e){}}
+  async function push(){
+    if(!SB()||!U())return;
+    try{await SB().from('user_profile').upsert({user_id:U().id,brand:P.brand||null,logo:P.logo||null,accent:P.accent||null,updated_at:new Date().toISOString()},{onConflict:'user_id'})}catch(e){}
+  }
+  window.profLoad=async function(){
+    readLocal();apply();
+    if(!SB()||!U())return;
+    try{
+      const {data}=await SB().from('user_profile').select('brand,logo,accent').eq('user_id',U().id).maybeSingle();
+      if(data){P={brand:data.brand||'',logo:data.logo||'',accent:data.accent||''};saveLocal();apply()}
+      else if(P.brand||P.logo||P.accent)push();
+    }catch(e){}
+  };
+  window.profReset=function(){P={brand:'',logo:'',accent:''};apply()};
+  window.profShow=function(){paintForm()};
+  function toast2(m){try{toast(m)}catch(e){}}
+  function fitLogo(file){
+    return new Promise((res,rej)=>{
+      const u=URL.createObjectURL(file),im=new Image();
+      im.onload=()=>{
+        const S=160,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');
+        const m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;
+        x.drawImage(im,sx,sy,m,m,0,0,S,S);URL.revokeObjectURL(u);
+        let d=cv.toDataURL('image/webp',.85);
+        if(d.indexOf('image/webp')<0||d.length>90000){x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,S,S);d=cv.toDataURL('image/jpeg',.8)}
+        d.length>110000?rej(new Error('big')):res(d);
+      };
+      im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};
+      im.src=u;
+    });
+  }
+  document.addEventListener('click',async e=>{
+    const t=e.target;if(!t.closest)return;
+    if(t.closest('#pflg')){$('#pffile').click();return}
+    if(t.closest('#pfrm')){P.logo='';saveLocal();apply();push();return}
+    const c=t.closest('#pfc button');
+    if(c){P.accent=c.dataset.c===DEF?'':c.dataset.c;saveLocal();apply();push();return}
+  });
+  document.addEventListener('change',async e=>{
+    if(e.target.id==='pffile'){
+      const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+      try{P.logo=await fitLogo(f);saveLocal();apply();push();toast2(t_('pfOk'))}catch(x){toast2(t_('pfErr'))}
+    }
+    if(e.target.id==='pfn'){P.brand=e.target.value.trim().slice(0,50);saveLocal();apply();push();toast2(t_('pfOk'))}
+  });
+  readLocal();
+})();
 
 /* ---------- X in alto a destra su ogni finestra + lo sfondo non scorre ---------- */
 (function(){
