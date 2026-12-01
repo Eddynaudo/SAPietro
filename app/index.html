@@ -2359,9 +2359,9 @@ if(sb){
   const K='dm.notice.20261201';
   const g=()=>{try{return localStorage.getItem(K)}catch(e){return null}};
   function show(){
-    if(g()||document.body.classList.contains('guest')||document.getElementById('dmn'))return false;
+    if(g()||document.body.classList.contains('guest')||document.getElementById('dmn')||document.querySelector('.ov.on,.nv.on,.lock.on'))return false;
     const en=typeof LANG!=='undefined'&&LANG==='en',d=document.createElement('div');d.id='dmn';
-    d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:560px;margin:0 auto;background:#16213e;color:#fff;border:1px solid var(--acc);border-radius:16px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.5);font-size:14.5px;line-height:1.45;animation:rise .5s cubic-bezier(.2,.8,.2,1)';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:4;max-width:560px;margin:0 auto;background:#16213e;color:#fff;border:1px solid var(--acc);border-radius:16px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.5);font-size:14.5px;line-height:1.45;animation:rise .5s cubic-bezier(.2,.8,.2,1)';
     d.innerHTML='<b>🛠️ '+(en?'We are improving DayMarck':'Stiamo migliorando DayMarck')+'</b><br>'+(en?'The service is now run by Myvikon S.r.l. Until Monday 7 December you may notice new features and small interruptions. Sorry for any inconvenience, and thank you for your patience!':'Il servizio ora è gestito da Myvikon S.r.l. Fino a lunedì 7 dicembre potresti trovare novità e qualche piccola interruzione: ci scusiamo per il disagio e ti ringraziamo per la pazienza!')+'<div style="margin-top:10px"><button type="button" class="btn pri" style="width:100%">'+(en?'Got it':'Ho capito')+'</button></div>';
     d.querySelector('button').onclick=()=>{try{localStorage.setItem(K,'1')}catch(e){}d.remove()};
     document.body.appendChild(d);return true;
