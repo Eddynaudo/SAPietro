@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
   const uid = u?.user?.id
   if (!uid) return json({ error: 'auth' }, 401)
   const email = (u?.user?.email ?? '').toLowerCase()
-  const { data: fl } = await sb.from('user_flags').select('access,plan').eq('user_id', uid).maybeSingle()
+  const { data: fl } = await sb.from('user_flags').select('access,plan,lifetime').eq('user_id', uid).maybeSingle()
   if (fl && fl.access !== 'active') return json({ error: 'not_allowed' }, 403)
   const { data: cfg } = await sb.from('app_config').select('key,value').in('key', ['admin_email', 'dm_quotas'])
   const C: Record<string, string> = Object.fromEntries((cfg ?? []).map((r) => [r.key, r.value]))
@@ -39,7 +39,9 @@ Deno.serve(async (req) => {
   const owner = (tm as { teams?: { owner?: string } } | null)?.teams?.owner
   if (owner && owner !== uid) { const { data: of } = await sb.from('user_flags').select('plan').eq('user_id', owner).maybeSingle(); plan = of?.plan ?? plan }
   const business = admin || plan === 'business' || plan === 'team'
-  const monthly = !admin && C.dm_quotas === 'on' && plan === 'personale'
+  // Personale: no AI dictation. Only the founding customers (old lifetime purchase) keep FREE_MONTH a month, as promised to them.
+  const blocked = !admin && C.dm_quotas === 'on' && plan === 'personale' && !fl?.lifetime
+  const monthly = !admin && C.dm_quotas === 'on' && plan === 'personale' && !!fl?.lifetime
 
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date())
   let used = 0
@@ -55,6 +57,7 @@ Deno.serve(async (req) => {
 
   let body: { text?: string; now?: string; lang?: string; check?: boolean; mode?: string; items?: unknown }
   try { body = await req.json() } catch { return json({ error: 'bad' }, 400) }
+  if (blocked && body.mode !== 'stock') return body.check ? json({ left: 0, limit: 0, period: 'none', plan, business }) : json({ error: 'plan', plan }, 403)
   if (body.check) return json({ left: Math.max(0, LIMIT - used), limit: LIMIT, period, plan, business })
   if (used >= LIMIT) return json({ error: 'limit', left: 0, limit: LIMIT, period, plan }, 429)
 
