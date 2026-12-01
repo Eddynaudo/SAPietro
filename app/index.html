@@ -895,10 +895,10 @@ function fromRow(r,local,al){
   const ip=r.img_paths||[];
   const alerts=(al||[]).map(a=>{const at=loc(new Date(a.at));return{id:a.id,at,sent:a.sent,kind:a.kind||'remind',srv:true,atSrv:at,sentSrv:a.sent}}).sort((x,y)=>x.at<y.at?-1:1);
   return{id:r.id,title:r.title,note:r.note||'',due:(alerts.find(a=>a.kind==='main')||alerts[0]||{}).at||(r.due?loc(new Date(r.due)):''),done:r.done,alerts,
-    imgs:ip.map(mk),audio:r.audio_path?mk(r.audio_path):null,dirty:false,srv:[...ip,...(r.audio_path?[r.audio_path]:[])]};
+    imgs:ip.map(mk),audio:r.audio_path?mk(r.audio_path):null,dirty:false,team:r.team_id||null,assignee:r.assignee||null,owner:r.user_id||null,srv:[...ip,...(r.audio_path?[r.audio_path]:[])]};
 }
 const rowOf=t=>({id:t.id,title:t.title,note:t.note||'',due:firstAt(t)?new Date(firstAt(t)).toISOString():null,done:!!t.done,alerted:true,
-  img_paths:t.imgs.map(a=>a.path).filter(Boolean),audio_path:t.audio&&t.audio.path?t.audio.path:null});
+  img_paths:t.imgs.map(a=>a.path).filter(Boolean),audio_path:t.audio&&t.audio.path?t.audio.path:null,team_id:t.team||null,assignee:t.team?(t.assignee||null):null});
 async function sync(){
   if(!sb||!user)return;
   if(syncing){again=true;return}
@@ -918,7 +918,7 @@ async function sync(){
       if(error)throw error;
       const wr=t.alerts.filter(a=>!a.srv||a.at!==a.atSrv||(a.sent&&!a.sentSrv)).map(a=>({a,at:a.at,sent:a.sent}));
       if(wr.length){
-        const {error:e2}=await sb.from('reminder_alerts').upsert(wr.map(w=>({id:w.a.id,reminder_id:t.id,at:new Date(w.at).toISOString(),sent:w.sent,kind:w.a.kind==='main'?'main':'remind'})),{onConflict:'id'});
+        const {error:e2}=await sb.from('reminder_alerts').upsert(wr.map(w=>({id:w.a.id,reminder_id:t.id,user_id:t.team?(t.assignee||t.owner||user.id):(t.owner||user.id),at:new Date(w.at).toISOString(),sent:w.sent,kind:w.a.kind==='main'?'main':'remind'})),{onConflict:'id'});
         if(e2)throw e2;
       }
       {const ids=t.alerts.map(a=>a.id);
@@ -1291,7 +1291,7 @@ function fire(t,a){
 function check(){
   if(!user||!(synced||!navigator.onLine))return;
   let ch=false;const n=Date.now();
-  items.forEach(t=>{if(t.done)return;t.alerts.forEach(a=>{if(!a.sent&&+new Date(a.at)<=n){a.sent=true;t.dirty=true;ch=true;fire(t,a)}})});
+  items.forEach(t=>{if(t.done)return;if(t.team&&(t.assignee||t.owner)&&(t.assignee||t.owner)!==user.id)return;t.alerts.forEach(a=>{if(!a.sent&&+new Date(a.at)<=n){a.sent=true;t.dirty=true;ch=true;fire(t,a)}})});
   if(ch)commit();
 }
 
@@ -1343,7 +1343,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 const isAdmin=()=>!!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL);
 function openUsr(){
   $('#uem').textContent=user?user.email:'';
-  try{profShow()}catch(e){}$('#adm').hidden=!isAdmin();$('#adb').hidden=!ADMIN_REFERRAL_UI;$('#gcb').hidden=!ADMIN_REFERRAL_UI;flags();resetNew();pendingBadge();
+  try{profShow();dmTeamLoad()}catch(e){}$('#adm').hidden=!isAdmin();$('#adb').hidden=!ADMIN_REFERRAL_UI;$('#gcb').hidden=!ADMIN_REFERRAL_UI;flags();resetNew();pendingBadge();
   $('#usr').classList.add('on');try{insRefresh()}catch(e){}
 }
 $('#ubtn').onclick=openUsr;
@@ -2212,7 +2212,7 @@ $('#out').onclick=async()=>{
 async function start(u){
   user=u;synced=false;loadLocal();bioGate();bioProbe();try{const a=localStorage.getItem(accK());if(a&&a!=='active')showGate(a,'')}catch(e){}checkAccess(true);
   document.body.classList.remove('guest');$('#auth').classList.remove('on');
-  render();items.forEach(hydrate);try{profLoad()}catch(e){}try{dmPlanLoad()}catch(e){}
+  render();items.forEach(hydrate);try{profLoad()}catch(e){}try{dmPlanLoad().then(()=>dmTeamLoad())}catch(e){}
   await sync();ensurePush();check();claimRef();pendingBadge();flags();
   if(fresh){fresh=false;unlocked=true;offerBio()}
   if(pendingNote)openNote(pendingNote,pendingKind||'remind',pendingAid);
@@ -2230,7 +2230,7 @@ if(sb){
     const u=s&&s.user;
     if(u&&(!user||user.id!==u.id))setTimeout(()=>start(u),0);
     else if(!u&&(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION')){
-      if(ev==='SIGNED_OUT'){try{profReset();dmStockReset()}catch(e){}showGate('active');user=null;unlocked=false;items=[];tomb=[];synced=false;closeNote();render();setSync('')}
+      if(ev==='SIGNED_OUT'){try{profReset();dmStockReset();dmTeamReset()}catch(e){}showGate('active');user=null;unlocked=false;items=[];tomb=[];synced=false;closeNote();render();setSync('')}
       showAuth();if(actQ&&!user)openAct(actQ);
     }
   });
@@ -2533,6 +2533,99 @@ if(sb){
   };
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PLAN.business&&view==='stock')load()});
   labels();
+})();
+
+/* ---------- Business Team: collaboratori, impegni condivisi e assegnati ---------- */
+(function(){
+  const $=s=>document.querySelector(s);
+  const SB=()=>typeof sb!=='undefined'?sb:null,U=()=>typeof user!=='undefined'?user:null;
+  const EN=()=>typeof LANG!=='undefined'&&LANG==='en';
+  const L={
+    it:{t:'👥 Il mio team',h:'Aggiungi i tuoi collaboratori: vedono l’agenda condivisa e il magazzino, e ricevono le notifiche degli impegni assegnati a loro.',create:'Crea il team',tn:'Nome del team',add:'Aggiungi collaboratore',nm:'Nome',em:'Email',send:'Invia invito',rm:'Togli',sure:'Sicuro?',you:'tu',owner:'titolare',member:'Fai parte del team',sh:'Condividi con il team',as:'Assegna a',nobody:'Nessuno (chi lo crea)',ok:'Invito inviato a {e}',okOld:'{e} è stato aggiunto al team',errs:{email:'Email non valida.',self:'Non puoi invitare te stesso.',plan:'Il team è incluso nel piano Business Team.',max:'Hai raggiunto il numero massimo di collaboratori.',other_team:'Questa persona fa già parte di un altro team.',no_team:'Crea prima il team.'},err:'Non riuscito: ',ph:'es. Mario',phe:'mario@esempio.it',shared:'team'},
+    en:{t:'👥 My team',h:'Add your collaborators: they see the shared agenda and stock, and get notifications for the tasks assigned to them.',create:'Create the team',tn:'Team name',add:'Add collaborator',nm:'Name',em:'Email',send:'Send invite',rm:'Remove',sure:'Sure?',you:'you',owner:'owner',member:'You are in the team',sh:'Share with the team',as:'Assign to',nobody:'Nobody (the creator)',ok:'Invite sent to {e}',okOld:'{e} has been added to the team',errs:{email:'Invalid email.',self:'You cannot invite yourself.',plan:'The team is included in the Business Team plan.',max:'You reached the maximum number of collaborators.',other_team:'This person is already in another team.',no_team:'Create the team first.'},err:'Failed: ',ph:'e.g. Mario',phe:'mario@example.com',shared:'team'}
+  };
+  const T=k=>L[EN()?'en':'it'][k];
+  const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let team=null,members=[],PL=null;
+  window.dmTeam=()=>({team,members});
+  const mName=id=>{const m=members.find(x=>x.user_id===id);if(!m)return '';if(U()&&id===U().id)return T('you');return m.name||String(m.email||'').split('@')[0]};
+  /* ----- area utente ----- */
+  const box=document.createElement('div');box.className='prof';box.id='tmb';box.hidden=true;
+  const stack=document.querySelector('#usr .stack');if(stack)stack.insertBefore(box,stack.children[1]||null);
+  const st=document.createElement('style');st.textContent=`
+.tml{display:grid;gap:6px}.tml div{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.04)}
+.tml b{display:block}.tml small{color:var(--mute)}.tml .av{width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--accInk);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.tmi{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.tmi .btn{grid-column:1/-1}
+.tchip{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 30%,transparent);border:1px solid var(--acc);font-size:12px;font-weight:700;color:var(--ink);vertical-align:1px}
+#tmf{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;background:rgba(255,255,255,.04)}#tmf label{margin:6px 0 4px}
+#tmf .ck{display:flex;align-items:center;gap:10px;margin:0;font-weight:700}#tmf .ck input{width:24px;height:24px;accent-color:var(--acc)}
+`;document.head.appendChild(st);
+  async function load(){
+    if(!SB()||!U())return;
+    PL=window.dmPlan?dmPlan():null;
+    const canOwn=PL&&(PL.plan==='team'||(typeof isAdmin==='function'&&isAdmin()));
+    try{
+      const {data:tm}=await SB().from('team_members').select('team_id,teams(id,name,owner)').eq('user_id',U().id).maybeSingle();
+      team=tm&&tm.teams?tm.teams:null;
+      if(team){const {data}=await SB().from('team_members').select('user_id,name,email,role').eq('team_id',team.id).order('role');members=data||[]}else members=[];
+    }catch(e){team=null;members=[]}
+    box.hidden=!(team||canOwn);draw(canOwn);
+  }
+  window.dmTeamLoad=load;
+  window.dmTeamReset=()=>{team=null;members=[];box.hidden=true};
+  function draw(canOwn){
+    if(box.hidden)return;
+    const own=team&&U()&&team.owner===U().id;
+    let h='<h3>'+E(T('t'))+'</h3><p>'+E(T('h'))+'</p>';
+    if(!team){h+='<div class="tmi"><input type="text" id="tmn" maxlength="60" placeholder="'+E(T('tn'))+'"><button type="button" class="btn pri" id="tmc">'+E(T('create'))+'</button></div>'}
+    else{
+      h+=(own?'':'<p><b>'+E(T('member'))+' “'+E(team.name||'Team')+'”</b></p>')+'<div class="tml">'+members.map(m=>'<div><span class="av">'+E((m.name||m.email||'?').trim()[0].toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+E(m.name||String(m.email||'').split('@')[0])+(U()&&m.user_id===U().id?' ('+E(T('you'))+')':'')+'</b><small>'+E(m.email||'')+(m.role==='owner'?' · '+E(T('owner')):'')+'</small></span>'+(own&&m.role!=='owner'?'<button type="button" class="sm" data-rm="'+m.user_id+'">'+E(T('rm'))+'</button>':'')+'</div>').join('')+'</div>';
+      if(own)h+='<h3 style="margin-top:6px">'+E(T('add'))+'</h3><div class="tmi"><input type="text" id="tia" maxlength="60" placeholder="'+E(T('nm'))+' ('+E(T('ph'))+')"><input type="email" id="tie" maxlength="254" placeholder="'+E(T('phe'))+'" autocomplete="off"><button type="button" class="btn pri" id="tis">'+E(T('send'))+'</button></div>';
+    }
+    h+='<p class="am" id="tmm"></p>';
+    box.innerHTML=h;
+  }
+  box.addEventListener('click',async e=>{
+    const m=$('#tmm');
+    if(e.target.id==='tmc'){e.target.disabled=true;try{const {error}=await SB().rpc('team_ensure',{p_name:$('#tmn').value.trim()||null});if(error)throw error;await load()}catch(x){m.textContent=T('err')+(T('errs')[x.message]||x.message);e.target.disabled=false}return}
+    if(e.target.id==='tis'){
+      const em=$('#tie').value.trim(),nm=$('#tia').value.trim();e.target.disabled=true;m.textContent='…';
+      try{const j=await callFn('team-invite',{email:em,name:nm,lang:EN()?'en':'it'});m.textContent=(j&&j.new?T('ok'):T('okOld')).replace('{e}',em);await load();$('#tmm').textContent=(j&&j.new?T('ok'):T('okOld')).replace('{e}',em)}
+      catch(x){m.textContent=T('err')+(T('errs')[x.message]||x.message);e.target.disabled=false}return}
+    const r=e.target.closest('[data-rm]');
+    if(r){if(!r.dataset.arm){r.dataset.arm=1;r.textContent=T('sure');r.classList.add('arm');return}
+      try{const {error}=await SB().rpc('team_remove',{p_user:r.dataset.rm});if(error)throw error;await load()}catch(x){m.textContent=T('err')+(x.message||x)}}
+  });
+  /* ----- modulo impegno: condividi e assegna ----- */
+  const ov=$('#ov'),sheet=ov&&ov.querySelector('.sheet'),anchor=$('#rl');
+  const f=document.createElement('div');f.id='tmf';f.hidden=true;
+  f.innerHTML='<label class="ck"><input type="checkbox" id="tmsh"><span id="tmshl"></span></label><div id="tmaw"><label for="tmas" id="tmasl"></label><select id="tmas"></select></div>';
+  if(anchor&&anchor.parentNode){const after=$('#radd')||anchor;after.parentNode.insertBefore(f,after.nextSibling)}
+  function fillForm(){
+    if(!team||typeof draft==='undefined'||!draft){f.hidden=true;return}
+    f.hidden=false;$('#tmshl').textContent=T('sh')+' “'+(team.name||'Team')+'”';$('#tmasl').textContent=T('as');
+    const sh=draft.id?!!draft.team:true;$('#tmsh').checked=sh;$('#tmaw').hidden=!sh;
+    $('#tmas').innerHTML='<option value="">'+E(T('nobody'))+'</option>'+members.map(m=>'<option value="'+m.user_id+'"'+(draft.assignee===m.user_id?' selected':'')+'>'+E(m.name||m.email)+(U()&&m.user_id===U().id?' ('+E(T('you'))+')':'')+'</option>').join('');
+  }
+  $('#tmsh')&&($('#tmsh').onchange=()=>{$('#tmaw').hidden=!$('#tmsh').checked});
+  if(ov)new MutationObserver(()=>{if(ov.classList.contains('on'))setTimeout(fillForm,0)}).observe(ov,{attributes:true,attributeFilter:['class']});
+  /* prima del salvataggio: porta le scelte nel draft; se cambia chi riceve, riscrive i promemoria */
+  const okb=$('#ok');
+  if(okb)okb.addEventListener('click',()=>{
+    if(f.hidden||typeof draft==='undefined'||!draft)return;
+    const tId=$('#tmsh').checked?team.id:null,as=tId?($('#tmas').value||null):null;
+    if((draft.team||null)!==tId||(draft.assignee||null)!==as){(draft.alerts||[]).forEach(a=>{a.srv=false})}
+    draft.team=tId;draft.assignee=as;if(!draft.owner&&U())draft.owner=U().id;
+  },true);
+  /* etichetta sulle schede */
+  const _r=window.render;
+  window.render=function(){
+    const r=_r.apply(this,arguments);
+    if(team)try{document.querySelectorAll('#list .sw[data-id]').forEach(sw=>{
+      const t=items.find(x=>x.id===sw.dataset.id);if(!t||!t.team)return;const d=sw.querySelector('.due')||sw.querySelector('.t');if(!d||d.querySelector('.tchip'))return;
+      const who=t.assignee?mName(t.assignee):'';d.insertAdjacentHTML('beforeend','<span class="tchip">👥 '+E(who||T('shared'))+'</span>')})}catch(e){}
+    return r;
+  };
 })();
 
 /* ---------- avviso aggiornamento (una volta, chiudibile) ---------- */
