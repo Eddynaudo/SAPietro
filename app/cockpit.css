@@ -1,0 +1,49 @@
+/* «Cockpit» — movimento e luce per le aree Admin/Tecnico (Myvikon S.r.l.). Funziona con cockpit.js:
+   tutte le regole valgono solo con la classe html.ck-on, che lo script mette quando si è nell'area Admin/Tecnico.
+   Colori: --ck-1, --ck-2, --ck-3 (dall'attributo data-colors dello script). */
+@property --ck-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes ck-spin{to{--ck-a:360deg}}
+@keyframes ck-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes ck-shine{0%,62%{left:-70%}100%{left:140%}}
+@keyframes ck-spark{to{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
+@keyframes ck-rip{to{transform:scale(5);opacity:0}}
+@keyframes ck-under{from{width:0;opacity:0}to{width:56px;opacity:1}}
+@keyframes ck-glow{0%,100%{box-shadow:0 0 10px color-mix(in srgb,var(--ck-2) 55%,transparent)}50%{box-shadow:0 0 22px color-mix(in srgb,var(--ck-2) 85%,transparent)}}
+
+#ck-fx{position:fixed;inset:0;z-index:-1;pointer-events:none}
+html:not(.ck-on) #ck-fx{display:none}
+
+/* Riquadri numerici: bordo percorso dalla luce, riflesso, numero in carattere monospazio */
+.ck-on .ck-kpi{position:relative;overflow:hidden;border:1.5px solid transparent!important;
+  background:linear-gradient(var(--ck-tint,transparent),var(--ck-tint,transparent)) padding-box,linear-gradient(var(--ck-bg,#fff),var(--ck-bg,#fff)) padding-box,conic-gradient(from var(--ck-a),transparent 0 55%,var(--ck-1) 70%,var(--ck-2) 76%,transparent 90%) border-box!important;
+  animation:ck-spin 6s linear infinite;animation-delay:var(--ck-d,0s);transition:transform .15s,box-shadow .25s}
+.ck-on .ck-kpi::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:ck-shine 7s ease-in-out infinite;animation-delay:calc(var(--ck-d,0s) * -1);pointer-events:none}
+.ck-on .ck-kpi:hover{box-shadow:0 0 26px color-mix(in srgb,var(--ck-1) 35%,transparent),0 16px 34px -14px rgba(0,0,0,.35)}
+.ck-on .ck-num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;letter-spacing:-.03em}
+
+/* Carte: luce che segue il puntatore e bordo che si accende */
+.ck-on .ck-card{position:relative;isolation:isolate;transition:border-color .25s,box-shadow .3s,transform .2s}
+.ck-on .ck-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .3s;
+  background:radial-gradient(320px 170px at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--ck-1) 16%,transparent),transparent 70%)}
+@media (hover:hover){
+  .ck-on .ck-card:hover::before{opacity:1}
+  .ck-on .ck-card:hover{border-color:color-mix(in srgb,var(--ck-1) 45%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ck-1) 20%,transparent),0 20px 40px -22px color-mix(in srgb,var(--ck-1) 70%,transparent)}
+}
+
+/* Pulsanti principali: sfumatura che scorre */
+.ck-on .ck-btn{background-image:linear-gradient(110deg,var(--ck-1),var(--ck-2),var(--ck-1))!important;background-size:240% 100%!important;animation:ck-flow 6s ease infinite;box-shadow:0 8px 20px -10px color-mix(in srgb,var(--ck-1) 90%,transparent)}
+/* pulsanti disattivati: niente effetti */
+.ck-on .ck-btn:disabled,.ck-on .ck-btn[disabled],.ck-on .ck-btn[aria-disabled="true"]{background-image:none!important;animation:none;box-shadow:none}
+@media (hover:hover){.ck-on .ck-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px color-mix(in srgb,var(--ck-1) 100%,transparent)}}
+
+/* Onda al tocco */
+.ck-on .ck-ripple{position:relative;overflow:hidden}
+.ck-rip{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:ck-rip .6s ease-out forwards;pointer-events:none}
+
+/* Titoli di sezione: sottolineatura luminosa */
+.ck-on .ck-title::after{content:"";display:block;height:3px;width:56px;margin-top:6px;border-radius:3px;background:linear-gradient(90deg,var(--ck-1),var(--ck-2),var(--ck-3));background-size:200% 100%;animation:ck-under .9s cubic-bezier(.2,.8,.2,1) both,ck-flow 5s ease infinite,ck-glow 3s ease-in-out infinite}
+
+/* Scintille */
+.ck-spark{position:fixed;z-index:2147483000;border-radius:50%;pointer-events:none;animation:ck-spark .9s cubic-bezier(.1,.8,.2,1) forwards;box-shadow:0 0 10px currentColor}
+
+@media (prefers-reduced-motion:reduce){#ck-fx,.ck-spark,.ck-rip{display:none}.ck-on .ck-kpi,.ck-on .ck-kpi::after,.ck-on .ck-btn,.ck-on .ck-title::after{animation:none!important}}
